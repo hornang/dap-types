@@ -379,7 +379,7 @@ pub struct CapabilitiesEvent {
 /// The event signals that a long running operation is about to start and provides additional information for the client to set up a corresponding progress and cancellation UI.
 /// The client is free to delay the showing of the UI in order to reduce flicker.
 /// This event should only be sent if the corresponding capability `supportsProgressReporting` is true.
-#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
 pub struct ProgressStartEvent {
     /// An ID that can be used in subsequent `progressUpdate` and `progressEnd` events to make them refer to the same progress reporting.
     /// IDs must be unique within a debug session.
@@ -410,13 +410,13 @@ pub struct ProgressStartEvent {
     #[serde(rename = "percentage")]
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
-    pub percentage: Option<u64>,
+    pub percentage: Option<f64>,
 }
 
 /// The event signals that the progress reporting needs to be updated with a new message and/or percentage.
 /// The client does not have to update the UI immediately, but the clients needs to keep track of the message and/or percentage values.
 /// This event should only be sent if the corresponding capability `supportsProgressReporting` is true.
-#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]
 pub struct ProgressUpdateEvent {
     /// The ID that was introduced in the initial `progressStart` event.
     #[serde(rename = "progressId")]
@@ -430,7 +430,7 @@ pub struct ProgressUpdateEvent {
     #[serde(rename = "percentage")]
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
-    pub percentage: Option<u64>,
+    pub percentage: Option<f64>,
 }
 
 /// The event signals the end of the progress reporting with a final message.

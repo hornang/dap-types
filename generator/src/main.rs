@@ -296,6 +296,10 @@ fn generate_field(defs: &Map<String, Value>, name: &str, def: &Value, required: 
     } else if name == "threadId" {
         assert_eq!(def.get("type"), Some(&json!("integer")));
         Type::Basic("i64".into())
+    } else if name == "percentage" {
+        // percentage field of ProgressStartEvent and ProgressUpdateEvent can be floating point (e.g. 33.3%).
+        assert_eq!(def.get("type"), Some(&json!("number")));
+        Type::Basic("f64".into())
     } else {
         translate_type(defs, def)
     };
@@ -602,7 +606,12 @@ impl Object {
         if let Some(doc) = &self.doc {
             dst.doc(&doc);
         }
-        dst.line("#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq, Hash)]");
+        let all_eq_hashable = self.fields.iter().all(|f| f.ty.is_eq_hashable());
+        if all_eq_hashable {
+            dst.line("#[derive(Debug, Clone, Deserialize, Serialize, PartialEq, Eq, Hash)]");
+        } else {
+            dst.line("#[derive(Debug, Clone, Deserialize, Serialize, PartialEq)]");
+        }
         let mut pending = Vec::new();
         if self.fields.is_empty() {
             dst.line(format!("pub struct {} {{}}", name));
@@ -687,6 +696,14 @@ impl Enum {
 }
 
 impl Type {
+    fn is_eq_hashable(&self) -> bool {
+        match self {
+            Type::Basic(s) => s != "f64",
+            Type::Vec(inner) | Type::Option(inner) => inner.is_eq_hashable(),
+            Type::Any | Type::Enum(_) | Type::Object(_) => true,
+        }
+    }
+
     fn stringify(&self, inline_name: String, pending: &mut Vec<PendingInline>) -> String {
         match self {
             Type::Any => "serde_json::Value".to_owned(),

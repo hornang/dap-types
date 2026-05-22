@@ -145,4 +145,40 @@ mod tests {
             panic!("Expected Other variant for unknown event");
         }
     }
+
+    #[test]
+    fn test_progress_events_handle_float_percentage() {
+        let progress_start_json = json!({
+            "event": "progressStart",
+            "body": {
+                "progressId": "0",
+                "title": "Flashing device",
+                "percentage": 50.5
+            }
+        });
+        let progress_start_event: Events = serde_json::from_value(progress_start_json).unwrap();
+        assert!(matches!(
+            progress_start_event,
+            Events::ProgressStart(ProgressStartEvent {
+                percentage: Some(50.5),
+                ..
+            })
+        ));
+
+        let progress_update_json = json!({
+            "event": "progressUpdate",
+            "body": {
+                "progressId": "0",
+                "percentage": 50.5
+            }
+        });
+        let progress_update_event: Events = serde_json::from_value(progress_update_json).unwrap();
+        assert!(matches!(
+            progress_update_event,
+            Events::ProgressUpdate(ProgressUpdateEvent {
+                percentage: Some(50.5),
+                ..
+            })
+        ));
+    }
 }
